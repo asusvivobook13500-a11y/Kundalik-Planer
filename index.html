@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Odat Kuzatuvchi (Chingizbek Edition)</title>
+    <style>
+        /* --- DIZAYN (CSS) --- */
+        :root {
+            --bg-color: #000000;
+            --card-bg: #0f0f11;
+            --card-border: #1f1f22;
+            --primary: #6d28d9;
+            --text-white: #ffffff;
+            --text-gray: #9ca3af;
+            --green: #22c55e;
+            --red: #ef4444;
+            --yellow: #eab308;
+            --blue: #3b82f6;
+            --gradient: linear-gradient(90deg, #6d28d9, #ec4899);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, Roboto, sans-serif; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-white);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            padding-bottom: 20px;
+        }
+
+        .container { width: 100%; max-width: 600px; display: flex; flex-direction: column; }
+
+        /* Header */
+        header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+        .header-left { display: flex; flex-direction: column; gap: 4px; }
+        .title-group { display: flex; align-items: center; gap: 12px; }
+        .header-text h1 { font-size: 24px; font-weight: 700; }
+        .header-text p { color: var(--text-gray); font-size: 14px; margin-top: 4px; }
+
+        /* View Counter */
+        .view-counter { display: flex; align-items: center; gap: 6px; background-color: #1f1f22; padding: 4px 10px; border-radius: 20px; border: 1px solid #333; }
+        .view-counter span { font-size: 12px; color: var(--text-gray); font-weight: 600; }
+        .eye-icon { color: var(--primary); display: flex; align-items: center; }
+
+        .add-btn { background-color: var(--primary); color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; height: 40px; }
+        .add-btn:hover { background-color: #5b21b6; }
+
+        /* Stats Grid */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+        .stat-card { background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 16px; }
+        .stat-label { font-size: 12px; color: var(--text-gray); margin-bottom: 6px; }
+        .stat-value { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+        .stat-bar-bg { width: 100%; height: 6px; background: #27272a; border-radius: 3px; overflow: hidden; }
+        .stat-bar-fill { height: 100%; border-radius: 3px; transition: width 0.4s ease; }
+
+        /* Habit Card */
+        .habit-card { background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+        .habit-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .habit-title { font-size: 17px; font-weight: 600; }
+        .action-buttons { display: flex; gap: 8px; }
+        .icon-btn { background: none; border: none; cursor: pointer; padding: 4px; border-radius: 6px; transition: 0.2s; }
+        .icon-btn:hover { background-color: rgba(255, 255, 255, 0.1); }
+        .edit-btn { color: var(--yellow); }
+        .delete-btn { color: var(--red); }
+
+        /* Week Grid */
+        .week-grid { display: flex; justify-content: space-between; border-top: 1px solid #27272a; padding-top: 16px; }
+        .day-column { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
+        .day-name { font-size: 11px; color: var(--text-gray); font-weight: 500; }
+        .day-checkbox { width: 32px; height: 32px; background-color: #18181b; border: 2px solid #27272a; border-radius: 8px; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease; }
+        
+        .day-checkbox.active { background-color: var(--green); border-color: var(--green); }
+        .day-checkbox.missed { border-color: var(--red); background-color: rgba(239, 68, 68, 0.1); }
+        .day-checkbox.missed svg { stroke: var(--red); }
+        .day-column.rest { cursor: not-allowed; opacity: 0.5; }
+        .day-column.rest .day-checkbox { border-color: #27272a; background-color: #121212; }
+        .day-column.today .day-name { color: var(--primary); font-weight: 700; }
+        .day-column.today .day-checkbox { border-color: var(--primary); }
+        .day-column.today .day-checkbox.active { background-color: var(--primary); border-color: var(--primary); }
+
+        /* Oylik Progress */
+        .monthly-section { margin-top: 40px; border-top: 1px dashed #333; padding-top: 30px; }
+        .monthly-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 15px; }
+        .monthly-title { font-size: 18px; font-weight: 700; color: white; }
+        .monthly-grade { font-size: 14px; font-weight: 600; padding: 4px 12px; border-radius: 8px; background: #27272a; color: var(--text-gray); }
+        .grade-A { color: #22c55e; background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.2); }
+        .grade-B { color: #eab308; background: rgba(234, 179, 8, 0.1); border: 1px solid rgba(234, 179, 8, 0.2); }
+        .grade-C { color: #ef4444; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); }
+        .monthly-progress-container { width: 100%; height: 32px; background: #1f1f22; border-radius: 16px; overflow: hidden; position: relative; border: 1px solid #333; }
+        .monthly-progress-fill { height: 100%; background: var(--gradient); width: 0%; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 0 15px rgba(109, 40, 217, 0.5); }
+        .monthly-percent-text { position: absolute; width: 100%; top: 0; left: 0; line-height: 30px; text-align: center; font-size: 13px; font-weight: 700; color: white; text-shadow: 0 1px 3px rgba(0,0,0,0.8); z-index: 2; }
+        .monthly-quote { text-align: center; color: var(--text-gray); font-size: 13px; font-style: italic; margin-top: 12px; }
+
+        /* --- IMZO / WATERMARK (YANGI) --- */
+        .creator-signature {
+            text-align: center;
+            margin-top: auto; /* Eng pastga tushirish */
+            padding-top: 50px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #1f1f22; /* Fonga juda yaqin rang (deyarli ko'rinmas) */
+            letter-spacing: 1px;
+            transition: color 0.5s ease;
+            cursor: default;
+            user-select: none; /* Belgilab bo'lmaydigan qilish */
+        }
+        
+        .creator-signature:hover {
+            color: #3f3f46; /* Sichqoncha borganda salgina ko'rinadi */
+        }
+
+        /* Modal */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: none; justify-content: center; align-items: center; z-index: 100; }
+        .modal { background: #18181b; padding: 24px; border-radius: 16px; width: 90%; max-width: 400px; border: 1px solid #333; }
+        .modal h3 { margin-bottom: 16px; font-size: 20px; }
+        .modal input[type="text"] { width: 100%; padding: 12px; background: #27272a; border: none; color: white; border-radius: 8px; margin-bottom: 20px; outline: none; }
+        .day-selector-label { font-size: 14px; color: var(--text-gray); margin-bottom: 10px; display: block; }
+        .day-selector { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .select-day-item { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; }
+        .select-day-item span { font-size: 12px; color: #777; }
+        .select-day-checkbox { width: 20px; height: 20px; border: 1px solid #555; border-radius: 4px; display: flex; justify-content: center; align-items: center; }
+        .select-day-checkbox.selected { background-color: var(--primary); border-color: var(--primary); }
+        .btn-save { background: var(--primary); color: white; border: none; padding: 12px; border-radius: 8px; width: 100%; cursor: pointer; }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <div class="title-group">
+                    <h1>Planer</h1>
+                    <div class="view-counter">
+                        <div class="eye-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></div>
+                        <span id="visit-count">...</span>
+                    </div>
+                </div>
+                <p id="current-date-text">Sana...</p>
+            </div>
+            <button class="add-btn" onclick="openModalForAdd()">+ Qo'shish</button>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div><div class="stat-label">BUGUNGI NATIJA</div><div class="stat-value" id="daily-text">0/0</div></div>
+                <div class="stat-bar-bg"><div class="stat-bar-fill" id="daily-bar" style="width: 0%; background-color: var(--blue);"></div></div>
+            </div>
+            <div class="stat-card">
+                <div><div class="stat-label">HAFTALIK PROGRESS</div><div class="stat-value" id="weekly-text">0%</div></div>
+                <div class="stat-bar-bg"><div class="stat-bar-fill" id="weekly-bar" style="width: 0%; background-color: var(--green);"></div></div>
+            </div>
+        </div>
+
+        <div id="habits-container"></div>
+        <div id="empty-state" style="text-align: center; color: #555; margin-top: 40px; display: none;">Hozircha odatlar yo'q.</div>
+
+        <div class="monthly-section" id="monthly-section" style="display: none;">
+            <div class="monthly-header">
+                <div class="monthly-title">Oylik Samaradorlik</div>
+                <div id="monthly-grade" class="monthly-grade">Hisoblanmoqda...</div>
+            </div>
+            <div class="monthly-progress-container">
+                <div class="monthly-percent-text" id="monthly-percent-text">0%</div>
+                <div class="monthly-progress-fill" id="monthly-progress-fill"></div>
+            </div>
+            <p class="monthly-quote" id="monthly-quote">Barqarorlik — muvaffaqiyat kaliti.</p>
+        </div>
+
+        <div class="creator-signature">Chingizbek</div>
+
+    </div>
+
+    <div class="modal-overlay" id="modal">
+        <div class="modal">
+            <h3 id="modal-title">Yangi odat</h3>
+            <input type="text" id="habit-input" placeholder="Masalan: Sport">
+            <label class="day-selector-label">Qaysi kunlari bajariladi?</label>
+            <div class="day-selector" id="day-selector-container"></div>
+            <button class="btn-save" onclick="saveHabitData()">Saqlash</button>
+            <button onclick="closeModal()" style="background:none; border:none; color:#777; width:100%; margin-top:10px; cursor:pointer;">Bekor qilish</button>
+        </div>
+    </div>
+
+    <script>
+        const VISIT_KEY = 'kuzatuvchi_visits_v1';
+        let visits = localStorage.getItem(VISIT_KEY) ? parseInt(localStorage.getItem(VISIT_KEY)) + 1 : 1;
+        localStorage.setItem(VISIT_KEY, visits);
+        document.getElementById('visit-count').innerText = visits;
+
+        const weekDays = ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'];
+        let todayIndex = new Date().getDay() - 1;
+        if (todayIndex === -1) todayIndex = 6;
+        document.getElementById('current-date-text').innerText = new Date().toLocaleDateString('uz-UZ', { weekday: 'long', day: 'numeric', month: 'long' });
+
+        let habits = JSON.parse(localStorage.getItem('habits_final')) || [];
+        let tempSelectedDays = [true, true, true, true, true, true, true];
+        let editingHabitIndex = null;
+
+        function saveToLocal() { localStorage.setItem('habits_final', JSON.stringify(habits)); renderHabits(); calculateStats(); }
+
+        function calculateStats() {
+            const monthlySection = document.getElementById('monthly-section');
+            if (habits.length === 0) { updateStatsUI(0, 0, 0, 0); monthlySection.style.display = 'none'; return; }
+            monthlySection.style.display = 'block';
+            
+            let dTotal = 0, dDone = 0;
+            habits.forEach(h => { if (h.targetDays[todayIndex]) { dTotal++; if (h.weekStatus[todayIndex]) dDone++; } });
+            const dPercent = dTotal === 0 ? 0 : (dDone / dTotal) * 100;
+            
+            let totalTargets = 0, totalDone = 0;
+            habits.forEach(h => { h.targetDays.forEach((isT, i) => { if (isT) { totalTargets++; if (h.weekStatus[i]) totalDone++; } }); });
+            const efficiencyPercent = totalTargets === 0 ? 0 : Math.round((totalDone / totalTargets) * 100);
+
+            updateStatsUI(dDone, dTotal, dPercent, efficiencyPercent);
+            updateMonthlyUI(efficiencyPercent);
+        }
+
+        function updateStatsUI(val1, val2, p1, p2) {
+            document.getElementById('daily-text').innerText = `${val1}/${val2}`;
+            document.getElementById('daily-bar').style.width = `${p1}%`;
+            document.getElementById('weekly-text').innerText = `${p2}%`;
+            document.getElementById('weekly-bar').style.width = `${p2}%`;
+        }
+
+        function updateMonthlyUI(percent) {
+            document.getElementById('monthly-progress-fill').style.width = `${percent}%`;
+            document.getElementById('monthly-percent-text').innerText = `${percent}%`;
+            const gradeEl = document.getElementById('monthly-grade');
+            const quoteEl = document.getElementById('monthly-quote');
+            gradeEl.className = 'monthly-grade';
+
+            if (percent >= 90) { gradeEl.innerText = "Sifat: A'lo (S Rank)"; gradeEl.classList.add('grade-A'); quoteEl.innerText = "Ajoyib natija! Sizda temir intizom bor."; }
+            else if (percent >= 70) { gradeEl.innerText = "Sifat: Yaxshi (A Rank)"; gradeEl.classList.add('grade-A'); quoteEl.innerText = "Yomon emas, lekin mukammallikka intiling."; }
+            else if (percent >= 50) { gradeEl.innerText = "Sifat: O'rta (B Rank)"; gradeEl.classList.add('grade-B'); quoteEl.innerText = "Harakatni kuchaytirishingiz kerak."; }
+            else { gradeEl.innerText = "Sifat: Past (C Rank)"; gradeEl.classList.add('grade-C'); quoteEl.innerText = "O'zingizni qo'lga oling! Intizom — erkinlikdir."; }
+        }
+
+        function renderHabits() {
+            const container = document.getElementById('habits-container');
+            const emptyState = document.getElementById('empty-state');
+            container.innerHTML = '';
+            if (habits.length === 0) { emptyState.style.display = 'block'; } 
+            else {
+                emptyState.style.display = 'none';
+                habits.forEach((habit, hIndex) => {
+                    let weekHTML = '';
+                    habit.weekStatus.forEach((status, dIndex) => {
+                        const isToday = dIndex === todayIndex ? 'today' : '';
+                        const isTarget = habit.targetDays[dIndex];
+                        let cellClass = '', icon = '', action = `onclick="toggleDay(${hIndex}, ${dIndex})"`, wrapClass = isToday;
+                        if (!isTarget) { wrapClass += ' rest'; icon = '<span style="color:#333">-</span>'; action = ''; }
+                        else {
+                            if (status) { cellClass = 'active'; icon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>'; }
+                            else if (dIndex < todayIndex) { cellClass = 'missed'; icon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'; }
+                        }
+                        weekHTML += `<div class="day-column ${wrapClass}" ${action}><span class="day-name">${weekDays[dIndex]}</span><div class="day-checkbox ${cellClass}">${icon}</div></div>`;
+                    });
+                    const card = document.createElement('div');
+                    card.className = 'habit-card';
+                    card.innerHTML = `
+                        <div class="habit-header"><span class="habit-title">${habit.name}</span>
+                            <div class="action-buttons">
+                                <button class="icon-btn edit-btn" onclick="openModalForEdit(${hIndex})"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></button>
+                                <button class="icon-btn delete-btn" onclick="deleteHabit(${hIndex})"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+                            </div></div><div class="week-grid">${weekHTML}</div>`;
+                    container.appendChild(card);
+                });
+            }
+            calculateStats();
+        }
+
+        function toggleDay(hIdx, dIdx) { if (!habits[hIdx].targetDays[dIdx]) return; habits[hIdx].weekStatus[dIdx] = !habits[hIdx].weekStatus[dIdx]; saveToLocal(); }
+        function deleteHabit(index) { if(confirm("O'chirmoqchimisiz?")) { habits.splice(index, 1); saveToLocal(); } }
+        function openModalForAdd() { editingHabitIndex = null; document.getElementById('modal-title').innerText = "Yangi odat"; document.getElementById('habit-input').value = ""; tempSelectedDays = [true,true,true,true,true,true,true]; openModal(); }
+        function openModalForEdit(index) { editingHabitIndex = index; document.getElementById('modal-title').innerText = "Odatni tahrirlash"; document.getElementById('habit-input').value = habits[index].name; tempSelectedDays = [...habits[index].targetDays]; openModal(); }
+        function saveHabitData() { const name = document.getElementById('habit-input').value.trim(); if (!name) return; if (editingHabitIndex === null) { habits.push({ name: name, weekStatus: [false,false,false,false,false,false,false], targetDays: [...tempSelectedDays] }); } else { habits[editingHabitIndex].name = name; habits[editingHabitIndex].targetDays = [...tempSelectedDays]; } saveToLocal(); closeModal(); }
+        function openModal() { document.getElementById('modal').style.display = 'flex'; document.getElementById('habit-input').focus(); renderDaySelector(); }
+        function closeModal() { document.getElementById('modal').style.display = 'none'; }
+        function renderDaySelector() { const container = document.getElementById('day-selector-container'); container.innerHTML = ''; weekDays.forEach((day, index) => { const isSelected = tempSelectedDays[index] ? 'selected' : ''; container.innerHTML += `<div class="select-day-item" onclick="toggleSelectDay(${index})"><div class="select-day-checkbox ${isSelected}">${tempSelectedDays[index] ? '✓' : ''}</div><span>${day}</span></div>`; }); }
+        function toggleSelectDay(index) { tempSelectedDays[index] = !tempSelectedDays[index]; renderDaySelector(); }
+
+        renderHabits();
+    </script>
+</body>
+</html>
